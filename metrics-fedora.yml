@@ -1,0 +1,42 @@
+---
+
+- name: Check if firewalld is running
+  hosts: all
+  tasks:
+    - name: Get firewall status
+      ansible.builtin.service_facts:
+
+- name: Conditionally open Firewall for pmcd
+  hosts: servers
+  tasks:
+    - firewalld:
+        service: pmcd
+        permanent: yes
+        immediate: yes
+        state: enabled
+      when:
+        - ansible_facts.services['firewalld.service'] is defined
+        - ansible_facts.services['firewalld.service'].state == 'running'
+
+- name: Conditionally open Firewall for Grafana
+  hosts: metrics_monitor
+  tasks:
+    - firewalld:
+        service: grafana
+        permanent: yes
+        immediate: yes
+        state: enabled
+      when:
+        - ansible_facts.services['firewalld.service'] is defined
+        - ansible_facts.services['firewalld.service'].state == 'running'
+
+- name: Use metrics system role to configure PCP metrics recording
+  hosts: servers
+  roles: 
+    - linux-system-roles.metrics
+
+- name: Use metrics system role to configure Grafana
+  hosts: metrics_monitor
+  roles: 
+    - linux-system-roles.metrics
+
