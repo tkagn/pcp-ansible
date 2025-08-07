@@ -1,0 +1,34 @@
+- name: Open firewall for pmcd
+  hosts: servers
+
+  tasks:
+    - firewalld:
+        service: pmcd
+        permanent: yes
+        immediate: yes
+        state: enabled
+  
+- name: Open firewall for Grafana
+  hosts: metrics_monitor
+
+  tasks:
+    - firewalld:
+        service: grafana
+        permanent: yes
+        immediate: yes
+        state: enabled
+
+- name: Use metrics system role to configure PCP metrics recording
+  hosts: servers
+  roles: 
+    - redhat.rhel_system_roles.metrics
+  when: ansible_os_family == "RedHat"
+
+- name: Use metrics system role to configure Grafana
+  hosts: metrics_monitor
+  roles: 
+    - linux-system-roles.metrics
+  when: ansible_os_family == "Fedora"
+
+
+linux-system-roles.metrics
